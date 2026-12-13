@@ -29,7 +29,7 @@ abbr gearlever "flatpak run it.mijorus.gearlever"
 
 # Conditional ls abbr
 if command -v eza >/dev/null
-    set -l opts --color=always --group-directories-first --git --icons
+    set -l opts --color=always --group-directories-first --git --icons auto
     abbr ls "eza $opts"
     abbr ll "eza -l $opts"
     abbr la "eza -a $opts"
