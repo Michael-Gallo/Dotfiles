@@ -27,8 +27,8 @@ if ! command -v gcloud >/dev/null 2>&1; then
     esac
 fi
 
-echo "Installing nvim plugins"
-nvim --headless "+Lazy! sync" +qa
+echo "Restoring Neovim plugins from lazy-lock.json"
+nvim --headless "+Lazy! restore" +qa
 
 echo "Installing Mason tools (language servers, formatters)"
 nvim --headless "+MasonToolsInstallSync" +qa
