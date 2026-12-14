@@ -13,6 +13,9 @@ read_pkgs() {
 
 check_pacman_aur() {
     pacman_pkgs=$(read_pkgs "$yadm_dir/pacman.txt")
+    if [ "$(yadm config local.class)" != laptop ] && ! ls -d /sys/class/power_supply/BAT* >/dev/null 2>&1; then
+        pacman_pkgs="$pacman_pkgs $(read_pkgs "$yadm_dir/pacman-desktop.txt")"
+    fi
     aur_pkgs=$(read_pkgs "$yadm_dir/aur.txt")
     all_pkgs="$pacman_pkgs $aur_pkgs"
     [ -z "$(echo "$all_pkgs" | tr -d ' ')" ] && return

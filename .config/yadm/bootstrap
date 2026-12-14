@@ -35,6 +35,12 @@ write_if_different() {
   fi
 }
 
+# Classify fresh installations before choosing packages and services.
+if compgen -G '/sys/class/power_supply/BAT*' >/dev/null; then
+  yadm config local.class laptop
+fi
+machine_class=$(yadm config local.class || true)
+
 # Source each step in order so it inherits strict mode and the shared paths.
 source "$steps/packages.sh"
 source "$steps/tools.sh"

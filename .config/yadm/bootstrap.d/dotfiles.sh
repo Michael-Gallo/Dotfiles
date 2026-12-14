@@ -16,12 +16,6 @@ if [[ "$current_origin_url" != "$github_url" ]]; then
     fi
 fi
 
-if compgen -G '/sys/class/power_supply/BAT*' >/dev/null; then
-    echo "Setting laptop class"
-    yadm config local.class laptop
-
-fi
-
 hooks_dir="$HOME/.local/share/yadm/repo.git/hooks"
 mkdir -p "$hooks_dir"
 ln -sf "$XDG_CONFIG_HOME/yadm/hooks/pre-commit" "$hooks_dir/pre-commit"

@@ -47,8 +47,13 @@ if pacman -Qq jack2 >/dev/null 2>&1; then
     sudo pactrans --no-confirm --remove jack2 --install pipewire-jack
 fi
 
+pacman_packages=$(< "$pacman_list_path")
+if [[ "$machine_class" != laptop ]]; then
+  pacman_packages+=" $(< "$script_dir/pacman-desktop.txt")"
+fi
+
 echo "Updating the system and installing required pacman packages"
-sudo pacman -Syu --noconfirm --needed $(< "$pacman_list_path") 2>&1 | sed '/warning:/Id'
+sudo pacman -Syu --noconfirm --needed $pacman_packages 2>&1 | sed '/warning:/Id'
 
 echo "Updating installed AUR packages"
 paru -Sua --noconfirm

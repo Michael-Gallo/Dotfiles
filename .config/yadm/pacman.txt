@@ -37,8 +37,6 @@ grimblast-git
 gscan2pdf
 hyprland
 imagemagick
-jellyfin-server
-jellyfin-web
 kdeconnect
 kooha
 less

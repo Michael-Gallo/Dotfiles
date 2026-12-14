@@ -1,9 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
-# Check only added lines in the staged manifest.
-diff=$(git diff --cached --no-color --unified=0 -- .config/yadm/pacman.txt)
+# Check only added lines in the staged manifests.
+diff=$(git diff --cached --no-color --unified=0 -- .config/yadm/pacman.txt .config/yadm/pacman-desktop.txt)
 mapfile -t pkgs < <(awk '
+  /^diff --git / { in_hunk = 0 }
   /^@@ / { in_hunk = 1 }
   in_hunk && /^\+/ {
     sub(/^\+[[:space:]]*/, "")
