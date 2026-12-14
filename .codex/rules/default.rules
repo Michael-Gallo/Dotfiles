@@ -27,3 +27,4 @@ prefix_rule(pattern=["git", "ls-remote", "--tags", "https://github.com/AstroNvim
 prefix_rule(pattern=["ipptool", "-tv", "-T", "8", "-d", "filetype=application/pdf", "ipp://192.168.1.157:631/printers/Dymo4XL", "get-printer-attributes.test", "validate-job.test"], decision="allow")
 prefix_rule(pattern=["lp", "-h", "192.168.1.157:631", "-d", "Dymo4XL", "-n", "1"], decision="allow")
 prefix_rule(pattern=["lpstat"], decision="allow")
+prefix_rule(pattern=["fcitx5-remote"], decision="allow")
