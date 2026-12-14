@@ -33,13 +33,8 @@ fi
 sudo grep -Fqx "$keyring_auth" "$greetd_pam" || printf '%s\n' "$keyring_auth" | sudo tee -a "$greetd_pam" >/dev/null
 sudo grep -Fqx "$keyring_session" "$greetd_pam" || printf '%s\n' "$keyring_session" | sudo tee -a "$greetd_pam" >/dev/null
 
-display_manager=$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || true)
-case "$display_manager" in
-  /usr/lib/systemd/system/plasmalogin.service) sudo systemctl disable plasmalogin.service ;;
-  /usr/lib/systemd/system/greetd.service|'') ;;
-  *) echo "Unexpected display manager at display-manager.service: $display_manager" >&2; exit 1 ;;
-esac
-sudo systemctl enable greetd.service
+# Let systemd create or replace the display-manager.service alias for next boot.
+sudo systemctl enable --force greetd.service
 
 # make it take 10 retries to lock me out
 faillock_file="$script_dir/faillock.conf"
