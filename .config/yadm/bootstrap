@@ -8,6 +8,7 @@ fi
 
 : "${XDG_CONFIG_HOME:=$HOME/.config}"
 : "${XDG_DATA_HOME:=$HOME/.local/share}"
+export XDG_CONFIG_HOME XDG_DATA_HOME
 pictures_dir=${XDG_PICTURES_DIR:-$(xdg-user-dir PICTURES 2>/dev/null || true)}
 : "${pictures_dir:=$HOME/Pictures}"
 

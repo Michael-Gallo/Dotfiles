@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-manifest=$XDG_CONFIG_HOME/yadm/appimages.txt
+manifest=${XDG_CONFIG_HOME:-$HOME/.config}/yadm/appimages.txt
 
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
