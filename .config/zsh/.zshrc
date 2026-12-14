@@ -1,152 +1,70 @@
-# uncomment this line if perf testing
-# zmodload zsh/zprof
-### Set variables
-#################
 bindkey -e
-HISTFILE=$HOME/.config/zsh/.zhistory
+KEYTIMEOUT=1
+HISTFILE="$ZDOTDIR/.zhistory"
 HISTSIZE=1000000
 SAVEHIST=$HISTSIZE
+setopt correct auto_cd prompt_subst
 
-# Add Git to prompt
 autoload -Uz add-zsh-hook vcs_info
-setopt prompt_subst
 add-zsh-hook precmd vcs_info
 zstyle ':vcs_info:git:*' formats       ' (%b%u%c) '
 zstyle ':vcs_info:git:*' actionformats ' (%b|%a%u%c) '
-
 PROMPT='%F{35}%n%f:%F{35}%~%f%F{135}${vcs_info_msg_0_}%f$ '
 
-export MANPAGER="sh -c 'col -bx | bat -l man -p'"
-# Uncomment the following line to use hyphen-insensitive completion.
-# Case-sensitive completion must be off. _ and - will be interchangeable.
-HYPHEN_INSENSITIVE="true"
+[[ -r "$ZDOTDIR/private_env" ]] && source "$ZDOTDIR/private_env"
+if [[ -z $EDITOR ]]; then
+  export EDITOR=${commands[nvim]:-vi}
+fi
+if (( $+commands[bat] && $+commands[col] )); then
+  export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+fi
 
-
-# Basic auto/tab complete:
-zstyle ':completion:*' menu select
+# Keep completion working even on a minimal install.
+autoload -Uz compinit
+compinit -d "$ZDOTDIR/.zcompdump"
 zmodload zsh/complist
-_comp_options+=(globdots)		# Include hidden files.
+zstyle ':completion:*' menu select
+_comp_options+=(globdots)
 
-
-# enable command auto-correction.
-setopt correct
-
-# Automatic directory changing
-setopt auto_cd
-
-ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
-# Lazy-load antidote.
-source '/usr/share/zsh-antidote/antidote.zsh'
-
-zsh_plugins=${ZDOTDIR:-~}/.zsh_plugins
-[[ -f ${zsh_plugins}.txt ]] || touch ${zsh_plugins}.txt
-
-# Generate a new static file whenever .zsh_plugins.txt is updated.
-if [[ ! ${zsh_plugins}.zsh -nt ${zsh_plugins}.txt ]]; then
-  antidote bundle <${zsh_plugins}.txt >|${zsh_plugins}.zsh
+if (( $+commands[pyenv] )); then
+  eval "$(pyenv init - zsh)"
 fi
+[[ -d "$HOME/.rvm/bin" ]] && path+=("$HOME/.rvm/bin")
 
-# Source your static plugins file.
-source ${zsh_plugins}.zsh
+# Prefer the bootstrap installation; also support the previous SDK location.
+for sdk in "$HOME/google-cloud-sdk" "$HOME/.config/gcloud/components/google-cloud-sdk"; do
+  [[ -r "$sdk/path.zsh.inc" ]] || continue
+  source "$sdk/path.zsh.inc"
+  [[ -r "$sdk/completion.zsh.inc" ]] && source "$sdk/completion.zsh.inc"
+  break
+done
+unset sdk
 
-###### User configuration #####
-
-# Aliases
-if [ -f ~/.config/zsh/aliases  ]; then
-    source ~/.config/zsh/aliases
-fi
-
-
-export KEYTIMEOUT=1
-
-local copy_widgets=(
-    vi-yank vi-yank-eol vi-delete vi-backward-kill-word vi-change-whole-line
-)
-local paste_widgets=(
-    vi-put-{before,after}
-)
-
-bindkey '^K' autosuggest-accept
-# doubletap escape for sudo
-
-# make aliases work with sudo
+[[ -r "$ZDOTDIR/aliases" ]] && source "$ZDOTDIR/aliases"
 alias sudo='sudo '
 alias orphans='sudo pacman -R $(pacman -Qdtq)'
-
-
-# lazy load python# ---- Lazy pyenv loader ----
-_pyenv_lazy_init() {
-  unset -f pyenv python pip pip3
-
-  eval "$(pyenv init -)"
-
-  # Re-run the original command
-  command "$@"
-}
-
-pyenv()  { _pyenv_lazy_init pyenv  "$@"; }
-python() { _pyenv_lazy_init python "$@"; }
-pip()    { _pyenv_lazy_init pip    "$@"; }
-pip3()   { _pyenv_lazy_init pip3   "$@"; }
-# python done
-
-# Add RVM to PATH for scripting. Make sure this is the last PATH variable change.
-path+=("$HOME/.rvm/bin")
-
-zstyle ':plugin:ez-compinit' 'compstyle' 'zshzoo'
-
-# Load syntax highlighting; should be last.
-ZSH_AUTOSUGGEST_USE_ASYNC="TE"
-ZSH_AUTOSUGGEST_HISTORY_IGNORE="kill*"
-#source personal environment variables
-[ -f "$HOME/.config/zsh/private_env" ] && source "$HOME/.config/zsh/private_env"
-
 bindkey "\e[1;3D" backward-word
 bindkey "\e[1;3C" forward-word
 
+if [[ -t 0 && -o zle ]] && (( $+commands[fzf] )); then
+  (( $+commands[bat] )) && export FZF_DEFAULT_OPTS='--preview="bat --style=numbers --color=always {}"'
+  if (( $+commands[rg] )); then
+    export FZF_DEFAULT_COMMAND='rg --files --hidden --no-ignore-vcs'
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+  fi
+  [[ -r /usr/share/fzf/completion.zsh ]] && source /usr/share/fzf/completion.zsh
+  [[ -r /usr/share/fzf/key-bindings.zsh ]] && source /usr/share/fzf/key-bindings.zsh
+fi
 
-# make fzf not follow symbolic links
-export FZF_DEFAULT_OPTS='--preview="bat --style=numbers --color=always {}"'
-export FZF_DEFAULT_COMMAND='rg --files --hidden --no-ignore-vcs'
-export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+if [[ -r /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+  ZSH_AUTOSUGGEST_USE_ASYNC=1
+  ZSH_AUTOSUGGEST_HISTORY_IGNORE='kill*'
+  source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+  bindkey '^K' autosuggest-accept
+fi
 
-# Lazy-load fzf sources but keep widgets functional
-_fzf_lazy_source() {
-  [ -f /usr/share/fzf/key-bindings.zsh ] && source /usr/share/fzf/key-bindings.zsh
-  [ -f /usr/share/fzf/completion.zsh ] && source /usr/share/fzf/completion.zsh
-  unset -f _fzf_lazy_source
-}
-
-# Wrap fzf widgets to trigger lazy load on first use
-fzf-history-widget() {
-  _fzf_lazy_source
-  zle fzf-history-widget
-}
-zle -N fzf-history-widget
-
-fzf-file-widget() {
-  _fzf_lazy_source
-  zle fzf-file-widget
-}
-zle -N fzf-file-widget
-
-fzf-cd-widget() {
-  _fzf_lazy_source
-  zle fzf-cd-widget
-}
-zle -N fzf-cd-widget
-
-# Bind keys after widgets are defined
-bindkey '^R' fzf-history-widget
-bindkey '^T' fzf-file-widget
-bindkey '\ec' fzf-cd-widget
-
-
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/home/mike/.config/gcloud/components/google-cloud-sdk/path.zsh.inc' ]; then . '/home/mike/.config/gcloud/components/google-cloud-sdk/path.zsh.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/home/mike/.config/gcloud/components/google-cloud-sdk/completion.zsh.inc' ]; then . '/home/mike/.config/gcloud/components/google-cloud-sdk/completion.zsh.inc'; fi
-
-# uncomment this line if perf testing
-# zprof
+# Highlighting must load after all other widgets.
+if [[ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+  ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)
+  source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi

@@ -1,5 +1,4 @@
-# vim: set filetype=sh
-# vim: set ft=sh :
+# vim: set filetype=zsh
 alias :q=exit
 alias mkd="mkdir -pv"
 alias grep='grep --color=auto'
@@ -11,54 +10,61 @@ alias vim=nvim
 alias svim='sudoedit'
 alias df='df -h'
 alias mkdir="mkdir -pv"
-command -v exa >/dev/null && alias ls="exa -a --color=always --group-directories-first --git --icons"
+if (( $+commands[eza] )); then
+  alias ls='eza --color=always --group-directories-first --git --icons auto'
+  alias ll='ls -l'
+  alias la='ls -a'
+fi
 alias lo=libreoffice
-alias pm=pcmanfm
+alias pm=strata
 alias yp="yadm push"
 alias ys="yadm status"
 alias ya="yadm add"
 alias gp="git push"
 alias gs="git status"
 alias gcp="git cherry-pick"
-alias gpoh="git push origin HEAD"
+alias gpoh="git push -u origin HEAD"
+alias gco="git checkout"
+alias gf="git fetch --all --prune"
 alias pac="sudo pacman"
 alias du="du -h"
 alias nmap="nmap -sn"
 alias gmt="go mod tidy"
-alias tf=terraform
+alias tf=tofu
+alias oc=opencode
+alias appup='"$HOME/.bin/appimage-sync.sh"'
+alias gearlever='flatpak run it.mijorus.gearlever'
 alias mirrors="rate-mirrors --allow-root --protocol https arch | sudo tee /etc/pacman.d/mirrorlist"
-unalias gc 2>/dev/null
+alias gc="git commit"
 unalias gd 2>/dev/null
 se() {
-	bad_dirs="chromium bravesoftware cache discord libreoffice skype lutris .git .log mattermost mangagamer smplayer pcsx2 indexeddb unity3d mono.addins rocket.chat virtualbox"
-	vals=(${bad_dirs// /\|})
-	rg --files --hidden $HOME/.config $HOME/.bin | grep -E -vi $vals | fzf --layout=reverse --preview="bat --color=always {}" --bind "enter:become($EDITOR {})"
+  local bad_dirs="chromium bravesoftware cache discord libreoffice skype lutris .git .log mattermost mangagamer smplayer pcsx2 indexeddb unity3d mono.addins rocket.chat virtualbox"
+  local vals=(${bad_dirs// /\|})
+  rg --files --hidden "$HOME/.config" "$HOME/.bin" | grep -E -vi "$vals" | fzf --layout=reverse --preview="bat --color=always {}" --bind "enter:become($EDITOR {})"
 }
 alias inv='fzf --preview="bat --color=always {}" --bind "enter:become($EDITOR {})"'
 
 yc() {
-	local file
-	[ -z $1 ] && yadm status | grep modified: | awk '{print $2}' | fzf | xargs yadm commit || yadm commit $@
+  if (( $# )); then
+    yadm commit "$@"
+    return
+  fi
+  local file
+  file=$(yadm diff --name-only --no-relative | fzf) || return
+  [[ -n "$file" ]] && yadm commit -- ":(top,literal)$file"
 }
+
 yd() {
-	local file
-	file=$(yadm status | grep modified: | awk '{print $2}' | fzf)
-	if [[ -z "$file" ]]; then
-		echo "No file selected"
-		return
-	fi
-	yadm --no-pager diff "$file"
-
-	echo "Do you want to commit this file? [y/N]"
-	read -k1 answer </dev/tty
-	if [[ "$answer" =~ ^[Yy]$ ]]; then
-		yadm commit "$file"
-	else
-		echo "commit cancelled"
-	fi
-
+  local file answer
+  file=$(yadm diff --name-only --no-relative | fzf) || return
+  [[ -n "$file" ]] || return
+  yadm --no-pager diff -- ":(top,literal)$file" || return
+  read -q 'answer?Commit this file? [y/N] ' && yadm commit -- ":(top,literal)$file"
+  echo
 }
+
 gd() {
-	git status | grep modified: | awk '{print $2}' | fzf | xargs git diff
+  local file
+  file=$(git diff --name-only --relative | fzf) || return
+  [[ -n "$file" ]] && git diff -- "$file"
 }
-

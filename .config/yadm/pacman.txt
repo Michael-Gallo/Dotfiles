@@ -84,3 +84,7 @@ ydotool
 zathura
 zathura-pdf-mupdf
 zed
+zsh
+zsh-autosuggestions
+zsh-completions
+zsh-syntax-highlighting

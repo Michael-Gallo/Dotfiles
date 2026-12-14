@@ -11,12 +11,14 @@ export XDG_STATE_HOME="$HOME/.local/state"
 
 # Toolchains
 export GOPATH="$HOME/go"
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+[[ -d /usr/lib/jvm/java-21-openjdk ]] && export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
 
 # python
 export PYENV_ROOT="$HOME/.pyenv"
 export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init --path)"
+if [[ ! -o interactive ]] && (( $+commands[pyenv] )); then
+  eval "$(pyenv init --path)"
+fi
 
 # misc env vars
 export CDPATH=~/.shortcut_dirs
