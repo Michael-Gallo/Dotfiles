@@ -1,6 +1,7 @@
 avahi
 bat
 bitwarden-cli
+brightnessctl
 btop
 catdoc
 chafa
@@ -15,6 +16,7 @@ fastfetch
 fcitx5
 fcitx5-configtool
 fcitx5-mozc
+fd
 ffmpegthumbnailer
 firefox
 fish
@@ -70,12 +72,15 @@ thunderbird
 transmission-cli
 trash-cli
 unrar
+unzip
 uwsm
 w3m
 wget
 wl-clipboard
 xclip
 xdg-desktop-portal-hyprland
+xdg-user-dirs
+ydotool
 zathura
 zathura-pdf-mupdf
 zed
