@@ -35,4 +35,12 @@ echo "Installing fish plugins"
 # yadm used to track this fisher-owned file; a stale checkout blocks fisher. fisher update restores it.
 rm -f ~/.config/fish/conf.d/fzf.fish
 fish -c 'fisher update'
-fish $HOME/.config/fish/fish_setup.fish
+fish "$HOME/.config/fish/fish_setup.fish"
+
+# Check the account, since $SHELL can still reflect an earlier login.
+login_user=$(id -un)
+login_shell=$(getent passwd "$login_user" | cut -d: -f7)
+if [[ ! "$login_shell" -ef /usr/bin/fish ]]; then
+    echo "Setting Fish as the login shell for $login_user"
+    sudo chsh -s /usr/bin/fish "$login_user"
+fi
