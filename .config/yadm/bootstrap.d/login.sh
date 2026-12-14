@@ -25,13 +25,17 @@ write_if_different "$greetd_config" /etc/greetd/config.toml
 
 # PAM uses the login password to unlock the GNOME Keyring.
 greetd_pam=/etc/pam.d/greetd
-keyring_auth='auth       optional     pam_gnome_keyring.so'
-keyring_session='session    optional     pam_gnome_keyring.so auto_start'
-if ! sudo grep -Fqx "$keyring_auth" "$greetd_pam" || ! sudo grep -Fqx "$keyring_session" "$greetd_pam"; then
+keyring_auth='auth optional pam_gnome_keyring.so'
+keyring_session='session optional pam_gnome_keyring.so auto_start'
+has_pam_entry() {
+  sudo awk -v entry="$1" '{$1=$1; if ($0 == entry) found=1} END {exit !found}' "$greetd_pam"
+}
+
+if ! has_pam_entry "$keyring_auth" || ! has_pam_entry "$keyring_session"; then
   sudo cp -a "$greetd_pam" "$greetd_pam.bak.bootstrap.$(date +%Y%m%d-%H%M%S)"
 fi
-sudo grep -Fqx "$keyring_auth" "$greetd_pam" || printf '%s\n' "$keyring_auth" | sudo tee -a "$greetd_pam" >/dev/null
-sudo grep -Fqx "$keyring_session" "$greetd_pam" || printf '%s\n' "$keyring_session" | sudo tee -a "$greetd_pam" >/dev/null
+has_pam_entry "$keyring_auth" || printf '%s\n' "$keyring_auth" | sudo tee -a "$greetd_pam" >/dev/null
+has_pam_entry "$keyring_session" || printf '%s\n' "$keyring_session" | sudo tee -a "$greetd_pam" >/dev/null
 
 # Let systemd create or replace the display-manager.service alias for next boot.
 sudo systemctl enable --force greetd.service
