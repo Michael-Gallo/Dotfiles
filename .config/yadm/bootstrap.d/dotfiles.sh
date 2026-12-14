@@ -1,25 +1,20 @@
 # shellcheck shell=bash
 github_url="git@github.com:Michael-Gallo/Dotfiles.git"
-remote_name="origin"
-current_origin_url=$(yadm remote get-url "$remote_name" 2>/dev/null || echo "")
+current_origin_url=$(yadm remote get-url origin 2>/dev/null || true)
 
-if [ "$current_origin_url" != "$github_url" ]; then
-    if ls ~/.ssh/id_* >/dev/null 2>&1; then
-        echo "Setting GitHub remote structure"
-        yadm remote remove $remote_name 2>/dev/null || true
-        yadm remote add $remote_name $github_url
-        yadm fetch --all
-        # Detached checkouts have no branch to track; keep bootstrap moving.
-        if current_branch=$(yadm symbolic-ref --quiet --short HEAD); then
-            yadm branch --set-upstream-to="$remote_name/$current_branch" "$current_branch"
+if [[ "$current_origin_url" != "$github_url" ]]; then
+    # Probe the repository without prompting or changing branch tracking.
+    if GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10' \
+        yadm ls-remote "$github_url" HEAD >/dev/null; then
+        if [[ -n "$current_origin_url" ]]; then
+            yadm remote set-url origin "$github_url"
         else
-            echo "Detached HEAD; skipping upstream branch setup."
+            yadm remote add origin "$github_url"
         fi
     else
-        echo "No SSH key found; skipping GitHub remote setup. Generate/add a key, then re-run bootstrap."
+        echo "GitHub SSH access unavailable. Leaving origin unchanged and continuing." >&2
     fi
 fi
-
 
 if compgen -G '/sys/class/power_supply/BAT*' >/dev/null; then
     echo "Setting laptop class"
