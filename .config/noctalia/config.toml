@@ -9,6 +9,7 @@ enabled = false
 enable_sounds = false
 
 [osd.kinds]
+keyboard_layout = false
 media = false
 
 [theme]
