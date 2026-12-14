@@ -30,11 +30,20 @@ yadm alt
 # Needed for previews
 mkdir -p $HOME/.cache/lf/thumbnail
 
-# Have fish set universal variables
 echo "Installing fish plugins"
-# yadm used to track this fisher-owned file; a stale checkout blocks fisher. fisher update restores it.
-rm -f ~/.config/fish/conf.d/fzf.fish
-fish -c 'fisher update'
+(
+    # Fisher can delete or shorten the manifest when a plugin fails to install.
+    manifest="$XDG_CONFIG_HOME/fish/fish_plugins"
+    [[ -f "$manifest" ]] || { echo "Missing $manifest" >&2; exit 1; }
+    backup=$(mktemp "$manifest.XXXXXXXX")
+    cp -p "$manifest" "$backup"
+    if ! fish -c 'fisher update' || ! cmp -s "$manifest" "$backup"; then
+        mv -f "$backup" "$manifest"
+        echo "Fish plugin setup incomplete. Restored $manifest." >&2
+        exit 1
+    fi
+    rm -f "$backup"
+)
 fish "$HOME/.config/fish/fish_setup.fish"
 
 # Check the account, since $SHELL can still reflect an earlier login.
