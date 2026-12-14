@@ -48,16 +48,16 @@ if pacman -Qq jack2 >/dev/null 2>&1; then
 fi
 
 echo "Installing needed pacman packages"
-sudo pacman -Syuu --noconfirm --needed $(< "$pacman_list_path") 2>&1 | grep -vi warning:
+sudo pacman -Syuu --noconfirm --needed $(< "$pacman_list_path") 2>&1 | sed '/warning:/Id'
 
 echo "Updating system with AUR"
 paru -Syu --noconfirm
 
 echo "Installing needed AUR packages"
-paru -S --noconfirm --needed --quiet $(< "$aur_list_path") 2>&1 | grep -vi warning:
+paru -S --noconfirm --needed --quiet $(< "$aur_list_path") 2>&1 | sed '/warning:/Id'
 
 echo "Installing needed flatpaks"
-flatpak install -y $(< "$flatpak_list_path") 2>&1 | grep -vi warning:
+flatpak install -y $(< "$flatpak_list_path") 2>&1 | sed '/warning:/Id'
 
 # Override for Discord so link opening works
 flatpak override --user com.discordapp.Discord \
