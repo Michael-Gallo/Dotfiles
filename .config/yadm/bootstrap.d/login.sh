@@ -40,6 +40,17 @@ has_pam_entry "$keyring_session" || printf '%s\n' "$keyring_session" | sudo tee 
 # Let systemd create or replace the display-manager.service alias for next boot.
 sudo systemctl enable --force greetd.service
 
-# make it take 10 retries to lock me out
-faillock_file="$script_dir/faillock.conf"
-write_if_different "$(cat "$faillock_file")" /etc/security/faillock.conf
+# Set the failed-login limit without replacing local policy or comments.
+faillock_file=/etc/security/faillock.conf
+deny_limit=10
+if [[ -e "$faillock_file" ]]; then
+  deny_key='^[[:blank:]]*deny[[:blank:]]*=[[:blank:]]*'
+  entries=$(sudo sed -nE "/$deny_key/p" "$faillock_file")
+  if [[ -z "$entries" ]]; then
+    printf '\ndeny = %s\n' "$deny_limit" | sudo tee -a "$faillock_file" >/dev/null
+  elif grep -Evq "${deny_key}${deny_limit}[[:blank:]]*(#.*)?$" <<< "$entries"; then
+    sudo sed -Ei "s/(${deny_key})[^#[:space:]]*/\\1${deny_limit}/" "$faillock_file"
+  fi
+else
+  write_if_different "deny = $deny_limit" "$faillock_file"
+fi
