@@ -27,7 +27,7 @@ if [ ! -f "$wallpaper_location/wallpaper" ]; then
   cp "$XDG_CONFIG_HOME/yadm/wallpaper.png" "$wallpaper_location/wallpaper"
 fi
 
-sudo pacman -S --noconfirm --needed git base-devel
+sudo pacman -S --noconfirm --needed git base-devel pacutils
 
 install_paru(){
     tmpdir=$(mktemp -d)
@@ -42,8 +42,10 @@ if ! command -v paru >/dev/null 2>&1; then
     (install_paru)
 fi
 
-# ISO ships jack2, which conflicts with pipewire-jack; pipewire-jack provides jack so -Rdd is safe
-for pkg in jack jack2; do sudo pacman -Rdd --noconfirm "$pkg" 2>/dev/null || true; done
+# Pacman's --noconfirm declines the jack2 removal prompt on a fresh CachyOS install.
+if pacman -Qq jack2 >/dev/null 2>&1; then
+    sudo pactrans --no-confirm --remove jack2 --install pipewire-jack
+fi
 
 echo "Installing needed pacman packages"
 sudo pacman -Syuu --noconfirm --needed $(< "$pacman_list_path") 2>&1 | grep -vi warning:
