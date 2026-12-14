@@ -56,6 +56,7 @@ echo "Missing packages:"
 [ -n "$flatpak_missing" ] && echo "  flatpak:$flatpak_missing"
 echo ""
 
+answer=
 prompt_install() {
     label="$1"
     pkgs="$2"
@@ -63,17 +64,16 @@ prompt_install() {
     if [ -z "$pkgs" ]; then
         return
     fi
-    printf "Install %s packages? [%s]\n(y/n/a=all): " "$label" "$pkgs"
-    read -r answer
     case "$answer" in
-        y|Y)
-            $cmd $pkgs
+        a|A) ;;
+        *)
+            printf "Install %s packages? [%s]\n(y/n/a=all): " "$label" "$pkgs"
+            read -r answer
             ;;
-        a|A)
-            sudo pacman -S --needed $pacman_missing
-            paru -S --needed $aur_missing
-            flatpak install $flatpak_missing
-            exit 0
+    esac
+    case "$answer" in
+        y|Y|a|A)
+            $cmd $pkgs
             ;;
         *)
             echo "Skipping $label"
