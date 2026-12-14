@@ -47,11 +47,11 @@ if pacman -Qq jack2 >/dev/null 2>&1; then
     sudo pactrans --no-confirm --remove jack2 --install pipewire-jack
 fi
 
-echo "Installing needed pacman packages"
-sudo pacman -Syuu --noconfirm --needed $(< "$pacman_list_path") 2>&1 | sed '/warning:/Id'
+echo "Updating the system and installing required pacman packages"
+sudo pacman -Syu --noconfirm --needed $(< "$pacman_list_path") 2>&1 | sed '/warning:/Id'
 
-echo "Updating system with AUR"
-paru -Syu --noconfirm
+echo "Updating installed AUR packages"
+paru -Sua --noconfirm
 
 echo "Installing needed AUR packages"
 paru -S --noconfirm --needed --quiet $(< "$aur_list_path") 2>&1 | sed '/warning:/Id'
