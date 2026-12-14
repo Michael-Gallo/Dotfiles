@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Load sg module at boot (for scanners)
-write_if_different "sg" /etc/modules
+write_if_different "sg" /etc/modules-load.d/scanner.conf
 
 # Disable the annoying pcspkr module/beep sound
 write_if_different "blacklist pcspkr"  /etc/modprobe.d/nobeep.conf
