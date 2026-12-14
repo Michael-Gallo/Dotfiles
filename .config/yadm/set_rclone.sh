@@ -9,8 +9,8 @@ BW_ITEM_NAME="rclone-backblaze-secrets"
 
 echo "Filling Rclone config"
 
-mkdir -p $RCLONE_DIR
-chmod 700 $RCLONE_DIR
+mkdir -p "$RCLONE_DIR"
+chmod 700 "$RCLONE_DIR"
 
 if [[ "$(bw status | jq -r .status)" == "unauthenticated" ]]; then
   echo "Logging into Bitwarden to fetch rclone secrets..."
@@ -18,6 +18,7 @@ if [[ "$(bw status | jq -r .status)" == "unauthenticated" ]]; then
 fi
 BW_SESSION=$(bw unlock --raw)
 export BW_SESSION
+trap 'bw lock' EXIT
 echo "BitWarden Unlocked"
 eval "$(bw get item $BW_ITEM_NAME | jq -r '.notes')"
 echo "Item Retrieved"
@@ -33,7 +34,15 @@ done
 
 
 echo "generating config..."
-envsubst < $HOME/.config/rclone/rclone.conf.template > $HOME/.config/rclone/rclone.conf
-chmod 600 ~/.config/rclone/rclone.conf
-echo "Locking BitWarden..."
-bw lock
+# Create the replacement privately on the same filesystem for an atomic rename.
+tmp=$(mktemp "$RCLONE_DIR/.rclone.conf.XXXXXXXX")
+trap 'rm -f -- "$tmp"; bw lock' EXIT
+envsubst < "$RCLONE_DIR/rclone.conf.template" > "$tmp"
+remotes=$(rclone --config "$tmp" listremotes)
+for remote in backblaze: b2crypt:; do
+  if ! grep -Fxq "$remote" <<< "$remotes"; then
+    echo "Missing $remote in generated Rclone configuration" >&2
+    exit 1
+  fi
+done
+mv -T -- "$tmp" "$RCLONE_DIR/rclone.conf"
