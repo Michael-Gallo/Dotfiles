@@ -3,6 +3,7 @@
 # window sync) and disable address autofill; prefs live in each profile's user.js.
 "$HOME/.bin/zen-session-fix.sh" || echo "Zen session fix failed; re-run ~/.bin/zen-session-fix.sh after first Zen launch"
 
+# Use Google's standalone SDK for components unavailable through pacman.
 install_gcloud() {
     tmpdir=$(mktemp -d)
     trap 'rm -rf "$tmpdir"' EXIT INT TERM
@@ -13,9 +14,9 @@ install_gcloud() {
     rm -f "$tmpdir/google-cloud-cli-linux-x86_64.tar.gz"
 }
 
-if ! command -v gcloud >/dev/null 2>&1; then
+if [[ ! -x "$HOME/google-cloud-sdk/bin/gcloud" ]] && ! command -v gcloud >/dev/null 2>&1; then
     echo "gcloud CLI not found. Would you like to install it?"
-    read -r -p "[y/N] " response
+    read -r -p "[y/N] " response || response=n
     case "$response" in
         [yY][eE][sS]|[yY])
             echo "Installing Google Cloud SDK"
