@@ -8,9 +8,17 @@ if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != cloud ]; }; then
     exit 2
 fi
 
+storage=/mnt/storage
+if ! mountpoint -q "$storage"; then
+    message="Backup stopped. Could not confirm a drive is mounted at $storage."
+    echo "$message" >&2
+    notify-send -u critical "Backup Failed" "$message"
+    exit 1
+fi
+
 for name in Music Documents Pictures; do
     echo "$name to Backblaze"
-    if ! rclone sync --skip-links --transfers 32 "/mnt/storage/$name" "b2crypt:/$name"; then
+    if ! rclone sync --skip-links --transfers 32 "$storage/$name" "b2crypt:/$name"; then
         notify-send -u critical "Backup Failed" "$name sync failed"
         exit 1
     fi
