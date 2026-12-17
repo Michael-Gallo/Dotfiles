@@ -8,10 +8,10 @@ description: Trigger this if the user says 'catch up' or 'catch me up'.
 Get the user back into flow on an old thread with minimal cognitive load, or
 clear it out if the work is no longer needed.
 
-A "catch up" request authorizes closing this thread's own PRs/issues, posting
-the teammate handoff comment, rebasing with `--force-with-lease`, cleaning up
-task-started resources, and settling on Drop. Never merge or close a teammate's
-PR. Use `leaving-pr-comments` for every GitHub comment.
+A "catch up" request authorizes closing this thread's own PRs/issues,
+rebasing with `--force-with-lease`, cleaning up task-started resources, and
+settling on Drop. Never merge a PR, and never close or comment on a PR or
+issue this thread did not open.
 
 ## 1. Check if the work is still needed
 
@@ -21,28 +21,23 @@ branch:
 - Was our PR already merged or closed?
 - Does the problem still exist on the default branch (not fixed, removed, or
   obsoleted by newer architecture)?
-- Is a core teammate already further along (merged fix or further-along open
-  PR)?
+- Did another merged change already cover it?
 - Is it still significant enough to deserve the user's attention?
 
 Choose **DROP** only when the evidence is clear. Choose **CONTINUE** when the
 work is still needed or when dropping is a borderline call.
 
-## 2A. DROP — close, notify, clean up, settle
+## 2A. DROP — close, clean up, settle
 
 1. **Close:** Close this thread's open PR(s) and obsolete issues we opened,
-   with a one-line reason. If closing in favor of a teammate's *open* PR, leave
-   the shared bug/feature issue open for their PR to close.
-2. **Notify:** If closed in favor of a teammate's open PR, comment on their PR
-   saying ours (link it) was closed in favor of theirs and asking them to let
-   the user know directly if theirs won't merge.
-3. **Clean up:** Stop task-started processes and resources (dev servers,
+   with a one-line reason.
+2. **Clean up:** Stop task-started processes and resources (dev servers,
    watchers, tunnels, preview processes, temp databases/branches) strictly by
    recorded handle (task ID, PID after checking its command line, DB/branch
    name) — never by port, process name, or pattern. Leave shared data,
    unhandled items, and user-owned dirty worktree files untouched and note
    them. In T3 Code, call `unwatch_pull_request` if watching.
-4. **Settle:** If every close and comment succeeded, call `t3_thread_organize`
+3. **Settle:** If every close succeeded, call `t3_thread_organize`
    with `settle` as your last tool call when in T3 Code, then post a brief
    receipt. On any failure, report the blocker and leave the thread unsettled.
 
