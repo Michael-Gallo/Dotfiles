@@ -11,6 +11,7 @@ enable_sounds = false
 [osd.kinds]
 keyboard_layout = false
 media = false
+volume_input = false
 
 [theme]
 mode = "dark"
