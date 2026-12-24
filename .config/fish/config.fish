@@ -8,7 +8,7 @@ if status is-interactive
     fish_add_path -g ~/.bin
     fish_add_path -g ~/go/bin
     fish_add_path -g ~/.local/bin
-    pyenv init - fish | source
+    pyenv init - --no-rehash fish | source
 end
 
 set -g fish_greeting
