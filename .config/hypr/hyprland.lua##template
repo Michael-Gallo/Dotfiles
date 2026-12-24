@@ -29,6 +29,20 @@ hl.monitor({
 })
 {% endif %}
 
+{% if yadm.class != "laptop" %}
+-- Adaptive sync for fullscreen windows; the "game" tag stops cursor movement breaking it
+hl.config({
+    misc = {
+        vrr = 2,
+    },
+})
+hl.window_rule({
+    name = "steam-game-content",
+    match = { class = "^steam_app_.*" },
+    content = "game",
+})
+{% endif %}
+
 -- Autostart
 require("autostart")
 
