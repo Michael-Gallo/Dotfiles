@@ -44,12 +44,12 @@ hl.bind("ALT + Print",         hl.dsp.exec_cmd(screenshotProgram .. " copy outpu
 hl.bind(mainMod .. " + ALT + E", hl.dsp.exec_cmd("ydotool type $PERSONAL_EMAIL"))
 
 -- Audio
-local audioProgram = "pulsemixer"
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(audioProgram .. " --toggle-mute"))
-hl.bind(mainMod .. " + Page_Up",           hl.dsp.exec_cmd(audioProgram .. " --change-volume +10"))
-hl.bind(mainMod .. " + SHIFT + Page_Up",   hl.dsp.exec_cmd(audioProgram .. " --change-volume +25"))
-hl.bind(mainMod .. " + Page_Down",         hl.dsp.exec_cmd(audioProgram .. " --change-volume -10"))
-hl.bind(mainMod .. " + SHIFT + Page_Down", hl.dsp.exec_cmd(audioProgram .. " --change-volume -25"))
+local audioSink = "@DEFAULT_AUDIO_SINK@"
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("wpctl set-mute " .. audioSink .. " toggle"))
+hl.bind(mainMod .. " + Page_Up",           hl.dsp.exec_cmd("wpctl set-volume -l 1.0 " .. audioSink .. " 10%+"))
+hl.bind(mainMod .. " + SHIFT + Page_Up",   hl.dsp.exec_cmd("wpctl set-volume -l 1.0 " .. audioSink .. " 25%+"))
+hl.bind(mainMod .. " + Page_Down",         hl.dsp.exec_cmd("wpctl set-volume " .. audioSink .. " 10%-"))
+hl.bind(mainMod .. " + SHIFT + Page_Down", hl.dsp.exec_cmd("wpctl set-volume " .. audioSink .. " 25%-"))
 
 -- Power
 hl.bind(mainMod .. " + F11", hl.dsp.exec_cmd(prompt .. ' "reboot computer?" reboot'))
