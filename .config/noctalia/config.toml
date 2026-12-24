@@ -5,6 +5,9 @@ clipboard_enabled = false
 [shell.animation]
 enabled = false
 
+[shell.privacy]
+mic_filter_regex = ".*"
+
 [audio]
 enable_sounds = false
 
