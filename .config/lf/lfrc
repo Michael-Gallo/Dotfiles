@@ -26,7 +26,7 @@ set previewer ~/.config/lf/preview
 set cursorpreviewfmt "\033[7;2m"
 
 # Binds
-cmd trash-put %trash-put $fx
+cmd trash-put %set -f; gio trash -- $fx
 map D trash-put
 
 # Open shell with S

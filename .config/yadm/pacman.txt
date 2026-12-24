@@ -68,7 +68,6 @@ swayimg
 tealdeer
 thunderbird
 transmission-cli
-trash-cli
 unrar
 unzip
 uwsm
