@@ -79,7 +79,7 @@ xdg-desktop-portal-hyprland
 xdg-user-dirs
 ydotool
 zathura
-zathura-pdf-mupdf
+zathura-pdf-poppler
 zed
 zsh
 zsh-autosuggestions
