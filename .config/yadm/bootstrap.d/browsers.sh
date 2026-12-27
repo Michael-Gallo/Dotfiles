@@ -11,6 +11,17 @@ write_if_different '{
   ]
 }' "$chromium_policy_dir/extensions.json"
 
+# Stop Chromium and Chrome from offering to save passwords, addresses, and cards.
+# The Chrome Flatpak also reads host policies from /etc/opt/chrome/policies.
+for policy_dir in "$chromium_policy_dir" /etc/opt/chrome/policies/managed; do
+  sudo mkdir -p "$policy_dir"
+  write_if_different '{
+  "PasswordManagerEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false
+}' "$policy_dir/autofill.json"
+done
+
 # Force-install Bitwarden in Zen via Flatpak's per-user Firefox policy extension.
 zen_policy_dir="$XDG_DATA_HOME/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable/policies"
 mkdir -p "$zen_policy_dir"
