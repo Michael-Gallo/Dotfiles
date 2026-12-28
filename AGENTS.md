@@ -9,6 +9,8 @@ Before choosing a subagent model in any pstack skill, read the role lines in `~/
 # Personal conventions
 
 - I usually work solo. Don't assume there is a teammate to notify.
+- Be hands-off for me. If you have the access to do something, do it instead of giving me commands to run. That includes SSH to my machines and sudo through the password card. Hand me a step only when it needs me physically or needs a login or decision only I can give, and batch those into one ask.
+- When I ask for a problem to be fixed, carry it through: diagnose, apply the reversible fixes, verify, then report. For changes that need my confirmation, ask once, then do all of it yourself.
 - “My fleet” means the linked headless T3 machines. Expect omarchy, pi and x230-builder. Check live links before acting, report missing hosts and don't substitute other machines. Include GUI/yadm machines only when requested. Headless machines don't depend on yadm.
 - For skill installs, check both ~/.agents/skills and Claude discovery through ~/.claude/skills. Preserve conflicting files.
 - “Wake threads” targets snoozed threads in the named projects only. If none match, report zero. Leave settled threads alone. Resume execution only when requested.
