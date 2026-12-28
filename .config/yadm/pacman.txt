@@ -51,6 +51,7 @@ noto-fonts
 npm
 obsidian
 odt2txt
+openssh
 opentofu
 pavucontrol
 perl-image-exiftool

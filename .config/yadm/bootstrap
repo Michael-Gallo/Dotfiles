@@ -35,6 +35,9 @@ write_if_different() {
   fi
 }
 
+# Set up SSH first, so a failure in a later step cannot leave the machine unreachable.
+bash "$steps/ssh.sh"
+
 # Classify fresh installations before choosing packages and services.
 if compgen -G '/sys/class/power_supply/BAT*' >/dev/null; then
   yadm config local.class laptop
