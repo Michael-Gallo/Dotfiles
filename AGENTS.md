@@ -16,3 +16,14 @@ Before choosing a subagent model in any pstack skill, read the role lines in `~/
 - “Wake threads” targets snoozed threads in the named projects only. If none match, report zero. Leave settled threads alone. Resume execution only when requested.
 - During routine waits use completion notifications or PR watches. Skip unchanged status updates. Surface decisions, blockers and completed work. Never infer merge authorization.
 - Match verification to risk. For data logic use populated local examples and assert included and excluded outcomes, including disputed boundaries. Empty results on an empty database prove only that the query ran. Reuse relevant tests. Direct proof can suffice for narrow fixes and UI polish.
+
+# Root checks without a password
+
+These run through `sudo -n` with exactly these arguments, where the tool is installed. Anything else, even one extra flag, needs the password.
+
+- `ufw status verbose`, `ufw status numbered`, `nft list ruleset`
+- `ss -ltnup`, `snapper list`, `dmidecode -t memory`
+- `smartctl -a /dev/nvme0` (also other `/dev/nvmeN` and `/dev/sdX` disks)
+- `apt-get update`
+
+`systemctl status` and `journalctl` need no sudo. On Arch, check for updates with `checkupdates`, never `pacman -Sy`, which risks a partial upgrade.
